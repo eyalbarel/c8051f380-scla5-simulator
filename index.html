@@ -1,4 +1,26 @@
 <!DOCTYPE html>
+<!--
+===============================================================================
+  סימולטור C8051F380 — לוח SeeSys SCLA-5 (Keil C51 + 8051 Assembler)
+  סטטוס פיצ'רים:
+  [פעיל ועובד]
+   - קומפיילר ו-VM ל-Keil C51 (כולל sbit, SFR, פסיקות interrupt 0..4, initSYS)
+   - אסמבלר 8051 (.a51/.asm) + חלונית Disassembly במצב Debug
+   - פקדי דיבוג Keil (Run, Step Over/Into/Out, Run to Cursor, Speed, States/sec)
+   - ייצוא קובץ צריבה Intel HEX-80 (.hex) וייבוא/ייצוא פרויקט JSON
+   - מסוף טורי וירטואלי UART #1 (SBUF / putchar / פסיקת UART0 + דגלי SCON)
+   - צפיין זיכרון Memory 1 (D: IRAM / X: XRAM / C: CODE — Hex + ASCII)
+   - Configuration Wizard 2 (Port I/O, Crossbar, PCA0 PWM, Timers, Interrupts, ADC0)
+   - חיווט פין-לפין אינטראקטיבי + זיהוי התנגשויות
+   - לוח SCLA-5: מסך TFT 3.95" + מגע, 8 לדים, 7-Segment כפול בריבוב, 4 לחצנים,
+     נורת RGB, פוטנציומטר (ADC0), 8 מפסקי DIP, ומקלדת מטריצה 4x4
+   - אוסילוסקופ + מחולל אותות, מחשבון נוסחאון מה"ט (Timers/UART/ADC),
+     ערכות נושא Light/Dark, ובנק דוגמאות קורס/מה"ט/לפי רכיב
+  [מוסתר / לא פעיל כרגע — תשתית שמורה לעתיד]
+   - רמקול / זמזם (SPEAKER + Web Audio): מוסתר מהממשק ומהדוגמאות (FEATURES.speaker = false)
+   - חיבור USB-UART פיזי (Web Serial): מושבת במכוון (FEATURES.webSerial = false)
+===============================================================================
+-->
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -746,8 +768,8 @@
     .latch-lbl.on { border-color: var(--amber); color: #fde68a; background: rgba(245,158,11,0.16); }
     .latch-lbl input { accent-color: var(--amber); cursor: pointer; }
 
-    /* RGB + פוטנציומטר + רמקול */
-    .aux-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    /* RGB + פוטנציומטר (תשתית עתידית: SPEAKER תחת FEATURES.speaker) */
+    .aux-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .aux-box {
       background: #10141c; border: 1px solid #293345; border-radius: 7px; padding: 7px 5px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px;
@@ -1296,7 +1318,7 @@
           <option value="examB_uartIsr">תרגיל מבחן B (מה"ט): תקשורת UART0 בפסיקה (9600bps)</option>
           <option value="examC_keypad7seg">תרגיל מבחן C (מה"ט): מקלדת 4x4 (P2) + 7-Segment (P1)</option>
           <option value="segCounter">דוגמה נוספת: מונה 0–9 על 7-Segment (SEL1=GND, A..DP=P0)</option>
-          <option value="btnRgbSpk">דוגמה נוספת: 4 לחצנים צהובים (P2.4–7) + RGB + רמקול</option>
+          <option value="btnRgbSpk">דוגמה נוספת: 4 לחצנים צהובים (P2.4–7) + RGB</option>
         </optgroup>
         <optgroup label="דוגמאות לפי רכיב (SCLA-5)">
           <option value="comp1_leds">רכיב 1: 8 נורות LED (אור נע P1)</option>
@@ -1304,11 +1326,10 @@
           <option value="comp3_segMux">רכיב 3: תצוגת 7-Segment כפולה (00–99 בריבוב)</option>
           <option value="comp4_rgb">רכיב 4: נורת RGB (החלפת צבעים P2.0–2)</option>
           <option value="comp5_potAdc">רכיב 5: פוטנציומטר אנלוגי (POTENTI + ADC0)</option>
-          <option value="comp6_speaker">רכיב 6: רמקול / זמזם (SPEAKER מנגינה)</option>
-          <option value="comp7_tftTouch">רכיב 7: מסך מגע TFT 3.95" (צבעים + Touch X,Y)</option>
-          <option value="comp8_dipSwitch">רכיב 8: מטריצת 8 מפסקים (DIP Switch S0–S7)</option>
-          <option value="comp9_keypad">רכיב 9: מקלדת מטריצה 4×4 (P2 → TFT + 7Seg)</option>
-          <option value="comp10_uart">רכיב 10: תקשורת טורית (UART0 Serial Terminal)</option>
+          <option value="comp7_tftTouch">רכיב 6: מסך מגע TFT 3.95" (צבעים + Touch X,Y)</option>
+          <option value="comp8_dipSwitch">רכיב 7: מטריצת 8 מפסקים (DIP Switch S0–S7)</option>
+          <option value="comp9_keypad">רכיב 8: מקלדת מטריצה 4×4 (P2 → TFT + 7Seg)</option>
+          <option value="comp10_uart">רכיב 9: תקשורת טורית (UART0 Serial Terminal)</option>
         </optgroup>
       </select>
 
@@ -1618,7 +1639,7 @@
           </div>
         </div>
 
-        <!-- שורה 4: רכיבי מחבר H14 — 4 לחצנים צהובים + RGB + פוטנציומטר + רמקול -->
+        <!-- שורה 4: רכיבי מחבר H14 — 4 לחצנים צהובים + RGB + פוטנציומטר -->
         <div class="h14-grid">
           <div class="pcb-card">
             <div class="pcb-card-head">
@@ -1630,7 +1651,7 @@
 
           <div class="pcb-card">
             <div class="pcb-card-head">
-              <span class="pcb-card-title">RGB • פוטנציומטר • רמקול (H14)</span>
+              <span class="pcb-card-title">RGB • פוטנציומטר (H14)</span>
             </div>
             <div class="aux-row">
               <div class="aux-box">
@@ -1644,13 +1665,7 @@
                 <div id="potValLbl" class="mono-ltr" style="font-size:9.5px; color:#38bdf8; font-weight:700;">1.65V (ADC: 512)</div>
                 <span id="chipPot" class="pin-chip nc" style="font-size:8.5px;">NC</span>
               </div>
-              <div class="aux-box">
-                <div style="font-size:11px; font-weight:800;">SPEAKER</div>
-                <div id="spkIcon" class="spk-icon">🔊</div>
-                <div id="spkFreqLbl" class="mono-ltr" style="font-size:9px; color:#fbbf24; font-weight:700;">IDLE</div>
-                <span id="chipSpk" class="pin-chip" style="font-size:8.5px;">P0.7</span>
-                <button id="btnMute" class="btn btn-neutral btn-sm" style="min-height:19px; padding:1px 5px; font-size:9.5px;">צליל: פעיל</button>
-              </div>
+              <!-- תשתית עתידית: SPEAKER (יופעל כש-FEATURES.speaker = true) -->
             </div>
           </div>
         </div>
@@ -2565,6 +2580,12 @@
     (function () {
       "use strict";
 
+      /* דגלי פיצ'רים (תשתית להפעלה/כיבוי של רכיבים עתידיים) */
+      const FEATURES = {
+        speaker: false,   // רמקול / זמזם (SPEAKER) — מוסתר כרגע (לא קיים בערכה), תשתית שמורה בקוד
+        webSerial: false  // חיבור USB-UART פיזי — הוסר במכוון (סימולטור וירטואלי מלא)
+      };
+
       /* =========================================================================
          1. אפשרויות חיווט ותבניות חיווט פין-לפין
          ========================================================================= */
@@ -2594,7 +2615,7 @@
           push: ["P0.5", "P2.6", "P2.5", "P2.4"], // PUSH_1 על P0.5 כדוגמה נגישה
           rgb: { R: "P2.0", G: "P2.1", B: "P2.2" },
           pot: "NC",
-          spk: "P2.3",
+          spk: "NC", // תשתית עתידית (FEATURES.speaker)
           sw: Array(8).fill("NC"),
           keypad: { rows: ["NC", "NC", "NC", "NC"], cols: ["NC", "NC", "NC", "NC"] }
         };
@@ -3197,13 +3218,12 @@ void main(void)
 }`
         },
         btnRgbSpk: {
-          desc: "דוגמה נוספת (4 לחצנים + RGB + רמקול): לחצו על PUSH_1..PUSH_4 (P2.7–P2.4) להדלקת צבע RGB וצליל ב-SPEAKER (P2.3).",
-          buildWiz: () => makeCourseWiz({ ppPins: [16, 17, 18, 19] }),
+          desc: "דוגמה נוספת (4 לחצנים + RGB): לחצו על PUSH_1..PUSH_4 (P2.7–P2.4) להדלקת צבע RGB.",
+          buildWiz: () => makeCourseWiz({ ppPins: [16, 17, 18] }),
           buildWiring: () => {
             const w = makeDisconnectedWiring();
             w.push = ["P2.7", "P2.6", "P2.5", "P2.4"];
             w.rgb = { R: "P2.0", G: "P2.1", B: "P2.2" };
-            w.spk = "P2.3";
             return w;
           },
           code: `#include <compiler_defs.h>
@@ -3213,7 +3233,6 @@ void main(void)
 sbit RED_LED   = P2^0;
 sbit GREEN_LED = P2^1;
 sbit BLUE_LED  = P2^2;
-sbit SPEAKER   = P2^3;
 
 void main(void)
 {
@@ -3239,26 +3258,22 @@ void main(void)
             {
                 case 0x70: /* PUSH_1 (P2.7) */
                     RED_LED = 0;
-                    SPEAKER = ~SPEAKER;
-                    printf("\\fPUSH_1 -> RED + Beep");
+                    printf("\\fPUSH_1 -> RED");
                     break;
                 case 0xB0: /* PUSH_2 (P2.6) */
                     GREEN_LED = 0;
-                    SPEAKER = ~SPEAKER;
-                    printf("\\fPUSH_2 -> GREEN + Beep");
+                    printf("\\fPUSH_2 -> GREEN");
                     break;
                 case 0xD0: /* PUSH_3 (P2.5) */
                     BLUE_LED = 0;
-                    SPEAKER = ~SPEAKER;
-                    printf("\\fPUSH_3 -> BLUE + Beep");
+                    printf("\\fPUSH_3 -> BLUE");
                     break;
                 case 0xE0: /* PUSH_4 (P2.4) */
                     RED_LED = 0; GREEN_LED = 0; BLUE_LED = 0;
-                    SPEAKER = ~SPEAKER;
-                    printf("\\fPUSH_4 -> WHITE + Beep");
+                    printf("\\fPUSH_4 -> WHITE");
                     break;
                 default:
-                    printf("\\fPress PUSH_1..PUSH_4\\nfor RGB + Speaker");
+                    printf("\\fPress PUSH_1..PUSH_4\\nfor RGB Colors");
                     break;
             }
         }
@@ -3537,56 +3552,7 @@ void main(void)
     }
 }`
         },
-        comp6_speaker: {
-          desc: "רכיב 6 — רמקול / זמזם (SPEAKER ב-P0.7): מפיק מנגינה קצרה בתדרים שונים באמצעות מיתוג פין דרך Web Audio.",
-          buildWiz: () => makeCourseWiz({ ppPins: [7] }),
-          buildWiring: () => {
-            const w = makeDisconnectedWiring();
-            w.spk = "P0.7";
-            return w;
-          },
-          code: `#include <compiler_defs.h>
-#include <C8051F380.h>
-#include "initsys.h"
-
-/* רכיב 6: רמקול SPEAKER ב-P0.7 — מיתוג גל ריבועי להפקת תדרים */
-sbit SPK = P0^7;
-
-code U8 note_delays[4] = { 1, 2, 1, 3 };
-code U16 note_freqs[4] = { 500, 250, 500, 167 };
-
-void main(void)
-{
-    U8 n = 0;
-    U8 cycles = 0;
-    U8 half_ms = 1;
-
-    Init_Device();
-    initSYS();
-
-    P0 = 0xFF;
-    LCD_setTextSize(2);
-    LCD_setCursor(15, 20);
-    printf("Comp 6: SPEAKER (P0.7)");
-
-    while (1)
-    {
-        for (n = 0; n < 4; n++)
-        {
-            half_ms = note_delays[n];
-            LCD_setCursor(15, 80);
-            printf("Playing Note %u: %3u Hz", n + 1, note_freqs[n]);
-
-            for (cycles = 0; cycles < 12; cycles++)
-            {
-                SPK = ~SPK;
-                delay_ms(half_ms);
-            }
-            delay_ms(120);
-        }
-    }
-}`
-        },
+        /* comp6_speaker הוסר — יוחזר בעתיד כש-FEATURES.speaker = true */
         comp7_tftTouch: {
           desc: "רכיב 7 — מסך מגע צבעוני 3.95\" (TFT Display & Touch): מדגים רקע/צבעי טקסט ולכידת קואורדינטות לחיצת עכבר (Touch X, Y).",
           buildWiz: () => makeCourseWiz(),
@@ -3959,6 +3925,7 @@ void main(void)
         return { assignedByPin, assignedBySig };
       }
 
+      // [פיצ'ר: Configuration Wizard 2] חישוב אוגרי SFR מהגדרות האשף
       function computeWizardSFRs(w) {
         const mdout = [0, 0, 0, 0];
         const mdin = [0xFF, 0xFF, 0xFF, 0xFF];
@@ -4224,6 +4191,7 @@ void main(void)
         return (hw.ports[m[1]] >> Number(m[2])) & 1;
       }
 
+      // [פיצ'ר: חיווט פין-לפין] זיהוי התנגשויות חיווט על אותו פין
       function detectWiringConflicts(wObj) {
         const usage = {};
         const add = (pin, desc) => {
@@ -4236,7 +4204,7 @@ void main(void)
         wObj.push.forEach((p, i) => add(p, `PUSH_${i + 1}`));
         Object.entries(wObj.rgb).forEach(([k, p]) => add(p, `RGB(${k})`));
         add(wObj.pot, "POTENTI");
-        add(wObj.spk, "SPEAKER");
+        if (FEATURES.speaker) add(wObj.spk, "SPEAKER");
         wObj.sw.forEach((p, i) => add(p, `S${i}`));
         if (wObj.keypad) {
           (wObj.keypad.rows || []).forEach((p, i) => add(p, `KP(R${i})`));
@@ -4250,8 +4218,10 @@ void main(void)
         return conflicts;
       }
 
+      /* תשתית עתידית: מנוע שמע לרמקול/זמזם (מופעל רק כש-FEATURES.speaker = true) */
       let audioCtx = null, spkOsc = null, spkGain = null;
       function stopSpeakerAudio() {
+        if (!FEATURES.speaker) return;
         if (hw.spkSilenceTimer) { clearTimeout(hw.spkSilenceTimer); hw.spkSilenceTimer = null; }
         hw.spkFreqHz = 0;
         const lbl = $("spkFreqLbl");
@@ -4264,6 +4234,7 @@ void main(void)
       }
 
       function triggerSpeakerTone(freqHz, holdMs = 80) {
+        if (!FEATURES.speaker) return;
         const f = Math.max(80, Math.min(3500, Math.round(Number(freqHz) || 880)));
         hw.spkFreqHz = f;
         const lbl = $("spkFreqLbl");
@@ -4290,6 +4261,7 @@ void main(void)
         } catch (e) { /* מתעלם */ }
       }
 
+      // [פיצ'ר: לוח SCLA-5 ומקלדת 4x4] סנכרון כניסות פיזיות (לחצנים/מפסקים/מטריצה) לפורטים
       function syncInputsToPorts() {
         // מתחילים ממצב ה-Latch שהקוד כתב לפורטים ומדמים Open-Drain / Pull-Up
         ["P0", "P1", "P2"].forEach(p => {
@@ -4349,6 +4321,7 @@ void main(void)
         sampleScope();
       }
 
+      // [פיצ'ר: PCA0 PWM] חישוב Duty Cycle של ערוץ PWM לפי פין מחווט
       function getPinPwmInfo(target) {
         if (!target || !hw.xbrEnabledRuntime || !((hw.sfr.PCA0CN || 0) & 0x40)) return null;
         const m = target.match(/^(P[0-2])\.([0-7])$/);
@@ -4403,6 +4376,7 @@ void main(void)
         };
       }
 
+      // [פיצ'ר: UART #1 טורי] שידור תו מ-SBUF/putchar למסוף הטורי הווירטואלי
       function uartTransmitByte(byteVal) {
         const b = byteVal & 0xFF;
         hw.sfr.SBUF = b;
@@ -4434,6 +4408,7 @@ void main(void)
         }
       }
 
+      // [פיצ'ר: UART #1 טורי] עדכון תצוגת המסוף הטורי ודגלי SCON
       function renderUartPane() {
         const scon = (hw.sfr?.SCON || 0) & 0xFF;
         const sbuf = (hw.sfr?.SBUF || 0) & 0xFF;
@@ -4459,6 +4434,7 @@ void main(void)
         }
       }
 
+      // [פיצ'ר: ממיר ADC0] המרת מתח אנלוגי (פוטנציומטר) לערך 10-ביט
       function runAdcConversion(line) {
         if (!(hw.sfr.ADC0CN & 0x80)) {
           if (!hw.warnedFlags.adcDisabled) {
@@ -4701,6 +4677,7 @@ void main(void)
         }
       }
 
+      // [פיצ'ר: טיימרים T0/T1] קידום מוני טיימרים והפעלת דגלי גלישה TF0/TF1
       function advanceTimers(isStep) {
         if (!hw.sfr || hw.sfr.TCON === undefined) return;
         const tcon = hw.sfr.TCON || 0;
@@ -4890,6 +4867,7 @@ void main(void)
         sg.pulseTimer = setTimeout(runEdge, 15);
       }
 
+      // [פיצ'ר: מחולל אותות] הפעלת לולאת מחולל אותות רציף
       function startSigGenContinuousLoop() {
         const sg = hw.sigGen;
         if (sg.sweepTimer) { clearInterval(sg.sweepTimer); sg.sweepTimer = null; }
@@ -5138,6 +5116,7 @@ void main(void)
         $("measDuty").textContent = dutyPct !== null ? dutyPct.toFixed(1) + "%" : (baseSample[lKey] ? "100% (HI)" : "0% (LO)");
       }
 
+      // [פיצ'ר: אוסילוסקופ] ציור הגלים והמדידות על קנבס האוסילוסקופ
       function renderScope() {
         const cv = $("scopeCanvas");
         if (!cv) return;
@@ -5359,7 +5338,7 @@ void main(void)
         checkPinWarnings(portName, null, true, line);
         hw.portLatch[portName] = v8;
         hw.ports[portName] = v8;
-        if (hw.xbrEnabledRuntime) checkSpeakerToggle();
+        if (FEATURES.speaker && hw.xbrEnabledRuntime) checkSpeakerToggle();
         syncInputsToPorts();
         renderAllBoard();
       }
@@ -5374,12 +5353,13 @@ void main(void)
         checkPinWarnings(portName, bit, true, line);
         if (val & 1) { hw.portLatch[portName] |= (1 << bit); hw.ports[portName] |= (1 << bit); }
         else { hw.portLatch[portName] &= ~(1 << bit); hw.ports[portName] &= ~(1 << bit); }
-        if (hw.xbrEnabledRuntime) checkSpeakerToggle();
+        if (FEATURES.speaker && hw.xbrEnabledRuntime) checkSpeakerToggle();
         syncInputsToPorts();
         renderAllBoard();
       }
 
       function checkSpeakerToggle() {
+        if (!FEATURES.speaker) return;
         const lv = evalWireLevel(wiring.spk);
         if (lv !== null && lv !== hw.lastSpkBit) {
           hw.lastSpkBit = lv;
@@ -5460,6 +5440,7 @@ void main(void)
         if (!banner) hw.tftTouch = { pressed: false, pendingClick: false, hasTouch: false, x: 0, y: 0, normX: 0, normY: 0 };
       }
 
+      // [פיצ'ר: מסך TFT 3.95"] כתיבת פלט/צבעים למסך ה-TFT
       function tftWrite(str, line) {
         if (!hw.initSysCalled) {
           if (!hw.warnedFlags.noInitSys) {
@@ -6423,6 +6404,7 @@ void main(void)
         throw new CompileError(`פקודת אסמבלי לא מוכרת: '${mnem}'.`, line, "A141");
       }
 
+      // [פיצ'ר: אסמבלר 8051] קומפילציה של קוד אסמבלי (.a51/.asm) לבייטים וטבלת Disassembly
       function compileAsm8051(src) {
         const lines = String(src || "").split("\n");
         const parsed = [];
@@ -6680,6 +6662,7 @@ void main(void)
         return prog;
       }
 
+      // [פיצ'ר: ייצוא Intel HEX-80] יצירת תוכן קובץ .hex לצריבה במעבדה
       function generateIntelHex(prog) {
         if (!prog || !prog.rom || !prog.romUsed) return ":00000001FF\r\n";
         const lines = [];
@@ -6723,6 +6706,7 @@ void main(void)
         return false;
       }
 
+      // [פיצ'ר: קומפיילר Keil C51] קומפילציית קוד C51 (או אסמבלי) לבייטקוד
       function compileProgram(src) {
         updateFileModeBadge();
         if (detectIsAssembly(src)) {
@@ -7014,6 +6998,7 @@ void main(void)
         vm.states += Math.max(0, Math.trunc(deltaStates));
       }
 
+      // [פיצ'ר: דיבוג ומדידת זמנים] עדכון מונה מחזורים (States) וזמן בשניות
       function renderDebugStatsBar() {
         const pcEl = document.getElementById("dbgPcLbl");
         const xtEl = document.getElementById("dbgXtalLbl");
@@ -7031,6 +7016,7 @@ void main(void)
         tmEl.textContent = `${sec.toFixed(6)} sec`;
       }
 
+      // [פיצ'ר: Disassembly] רינדור חלונית הפקודות והחץ הצהוב לפי PC
       function renderDisassembly() {
         const box = document.getElementById("disasmBox");
         if (!box) return;
@@ -7136,6 +7122,7 @@ void main(void)
         }
       }
 
+      // [פיצ'ר: פסיקות 8051] בדיקה וקפיצה לשגרות פסיקה (INT0/T0/INT1/T1/UART0)
       function checkAndDispatchInterrupts() {
         if (!vm.prog || vm.halted || vm.inIsr || !vm.prog.isrMap) return false;
         const ie = hw.sfr.IE || 0;
@@ -7223,6 +7210,7 @@ void main(void)
         renderDisassembly();
       }
 
+      // [פיצ'ר: מנוע ריצה VM (C51)] ביצוע הוראת בייטקוד אחת
       function execInstr(isStep) {
         const ins = vm.prog.code[vm.pc++];
         if (!ins) { vm.halted = true; return; }
@@ -7559,6 +7547,7 @@ void main(void)
 
       function asmSign8(v) { return (v & 0x80) ? (v - 256) : (v & 0xFF); }
 
+      // [פיצ'ר: מעבד 8051 (אסמבלי)] ביצוע פקודת מכונה 8051 אחת
       function execOneAsmInstruction(isStep) {
         const rom = vm.prog.rom;
         const pc0 = vm.pc & 0xFFFF;
@@ -7992,6 +7981,7 @@ void main(void)
         return Math.round(8.5 + n * 3.1);
       }
 
+      // [פיצ'ר: מסך TFT 3.95"] רינדור מצב המסך ומגע (Touch)
       function renderTft() {
         const el = $("tftGlass");
         const touchBadge = $("tftTouchBadge");
@@ -8049,6 +8039,7 @@ void main(void)
         }
       }
 
+      // [פיצ'ר: לוח SCLA-5] עדכון תצוגת כל רכיבי החומרה על הלוח
       function renderAllBoard() {
         // התראת התנגשות חיווט
         const conflicts = detectWiringConflicts(wiring);
@@ -8179,9 +8170,9 @@ void main(void)
         }
         $("chipRgb").textContent = `${wiring.rgb.R}/${wiring.rgb.G}/${wiring.rgb.B}`;
 
-        // פוטנציומטר ורמקול
+        // פוטנציומטר (ורמקול עתידי תחת FEATURES.speaker)
         stylePinChip($("chipPot"), wiring.pot);
-        stylePinChip($("chipSpk"), wiring.spk);
+        if (FEATURES.speaker && $("chipSpk")) stylePinChip($("chipSpk"), wiring.spk);
 
         // בנק 8 מפסקים במטריצה
         for (let b = 0; b < 8; b++) {
@@ -8234,6 +8225,7 @@ void main(void)
         return { space, base: Math.min(val, Math.max(0, maxAddr - 0x3F)) & (~0x0F) };
       }
 
+      // [פיצ'ר: צפיין זיכרון Memory 1] תצוגת D:/X:/C: בפורמט Hex + ASCII
       function renderMemory1Viewer() {
         const memBox = $("mem1Box");
         if (!memBox) return;
@@ -8344,6 +8336,7 @@ void main(void)
       /* =========================================================================
          9. רינדור חלונית Configuration Wizard 2 (עם כרטיסי פורטים נפרדים!)
          ========================================================================= */
+      // [פיצ'ר: Configuration Wizard 2] רינדור ממשק ההגדרות ותצוגת קוד Init_Device
       function renderWizardUI() {
         const alloc = computeCrossbarAllocation(draftWiz);
         const sfrs = computeWizardSFRs(draftWiz);
@@ -8567,6 +8560,7 @@ void main(void)
         }).join("");
       }
 
+      // [פיצ'ר: חיווט פין-לפין] רינדור חלון החיווט האינטראקטיבי
       function renderWiringModal() {
         const makeRow = (label, path, val) => `
           <div class="wire-item">
@@ -8619,16 +8613,16 @@ void main(void)
             </div>
           </div>
 
-          <!-- קבוצה 4: RGB + רמקול + פוטנציומטר -->
+          <!-- קבוצה 4: RGB + פוטנציומטר -->
           <div class="wire-group">
             <div class="wire-group-head">
-              <span class="wire-group-title">RGB • רמקול • פוטנציומטר (H14)</span>
+              <span class="wire-group-title">${FEATURES.speaker ? "RGB • רמקול • פוטנציומטר (H14)" : "RGB • פוטנציומטר (H14)"}</span>
             </div>
             <div class="wire-pin-grid">
               ${makeRow("LED_R (אדום)", "rgb.R", draftWiring.rgb.R)}
               ${makeRow("LED_G (ירוק)", "rgb.G", draftWiring.rgb.G)}
               ${makeRow("LED_B (כחול)", "rgb.B", draftWiring.rgb.B)}
-              ${makeRow("SPEAKER", "spk", draftWiring.spk)}
+              ${FEATURES.speaker ? makeRow("SPEAKER", "spk", draftWiring.spk) : ""}
               ${makeRow("POTENTI", "pot", draftWiring.pot)}
             </div>
           </div>
@@ -8768,6 +8762,7 @@ void main(void)
           : `🐞 Debug <span class="kbd-hint">Ctrl+F5</span>`;
       }
 
+      // [פיצ'ר: Keil Build] קומפילציה והצגת Build Output
       function runKeilBuild(isRebuild = false) {
         if (isRebuild) {
           if (vm.running) stopSim("", "מוכן");
@@ -8831,6 +8826,7 @@ void main(void)
         showToast(`התוכנית נצרבה בהצלחה דרך ${drvLabel}!`);
       }
 
+      // [פיצ'ר: ייצוא Intel HEX-80] הורדת קובץ .hex למחשב
       function exportIntelHexFile() {
         const res = runKeilBuild(false);
         if (!res.ok) return;
@@ -8848,6 +8844,7 @@ void main(void)
         showToast(`הקובץ ${filename} הורד בהצלחה!`);
       }
 
+      // [פיצ'ר: מצב Debug] הפעלה/יציאה מסשן דיבוג Keil
       function toggleDebugSession() {
         if (vm.debugActive) {
           stopSim("", "מוכן");
@@ -9071,6 +9068,7 @@ void main(void)
         return base;
       }
 
+      // [פיצ'ר: ייצוא/ייבוא פרויקט] שמירת מצב הסימולטור כקובץ JSON
       function exportProjectJson() {
         const payload = {
           format: "scla5-c8051f380-project",
@@ -9113,6 +9111,7 @@ void main(void)
         }
       }
 
+      // [פיצ'ר: בנק דוגמאות] טעינת קוד, הגדרות Wizard וחיווט של דוגמה מוכנה
       function loadExample(key) {
         const resolvedKey = EXAMPLES[key] ? key : "ledShift";
         const ex = EXAMPLES[resolvedKey];
@@ -9501,6 +9500,7 @@ void main(void)
         });
 
         // ערכת נושא כהה / בהירה (Light / Dark Theme)
+        // [פיצ'ר: ערכת נושא Light/Dark] החלפת מצב תצוגה בהיר/כהה
         const applyTheme = (isLight) => {
           document.body.classList.toggle("theme-light", isLight);
           $("btnThemeToggle").textContent = isLight ? "🌙 כהה" : "☀️ בהיר";
@@ -9579,6 +9579,7 @@ void main(void)
           }
         };
 
+        // [פיצ'ר: מחשבון מה"ט — טיימרים] חישוב THx/TLx לפי SYSCLK וזמן/תדר
         const calcUpdateTimers = () => {
           const sysMHz = Math.max(0.01, parseFloat($("calcTmrSysclk").value) || 12);
           const div = Math.max(1, parseInt($("calcTmrDiv").value, 10) || 12);
@@ -9629,6 +9630,7 @@ void main(void)
             `TR${which}    = 1;`;
         };
 
+        // [פיצ'ר: מחשבון מה"ט — UART0] חישוב TH1 לקצב שידור Baud Rate
         const calcUpdateUart = () => {
           const sysMHz = Math.max(0.01, parseFloat($("calcUartSysclk").value) || 12);
           const baud = Math.max(110, parseInt($("calcUartBaud").value, 10) || 9600);
@@ -9675,6 +9677,7 @@ void main(void)
             `TR1   = 1;`;
         };
 
+        // [פיצ'ר: מחשבון מה"ט — ADC0] המרת מתח כניסה <-> ערך 10-ביט
         const calcUpdateAdc = () => {
           const vref = Math.max(0.1, parseFloat($("calcAdcVref").value) || 3.3);
           const dir = $("calcAdcDir").value;
@@ -10116,15 +10119,17 @@ void main(void)
         syncSigSubPanes();
         updateSigGenUI();
 
-        $("btnMute").addEventListener("click", () => {
-          hw.spkMuted = !hw.spkMuted;
-          $("btnMute").textContent = hw.spkMuted ? "צליל: מושתק" : "צליל: פעיל";
-          if (hw.spkMuted) stopSpeakerAudio();
-          else {
-            const lbl = $("spkFreqLbl");
-            if (lbl) lbl.textContent = "IDLE";
-          }
-        });
+        if (FEATURES.speaker && $("btnMute")) {
+          $("btnMute").addEventListener("click", () => {
+            hw.spkMuted = !hw.spkMuted;
+            $("btnMute").textContent = hw.spkMuted ? "צליל: מושתק" : "צליל: פעיל";
+            if (hw.spkMuted) stopSpeakerAudio();
+            else {
+              const lbl = $("spkFreqLbl");
+              if (lbl) lbl.textContent = "IDLE";
+            }
+          });
+        }
         $("btnSwOpenAll").addEventListener("click", () => { hw.switches.fill(1); syncInputsToPorts(); renderAllBoard(); });
         $("btnSwCloseAll").addEventListener("click", () => { hw.switches.fill(0); syncInputsToPorts(); renderAllBoard(); });
 
