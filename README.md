@@ -2,7 +2,7 @@
 
 Built during my **Electronics Practical Engineering (הנדסאי אלקטרוניקה)** studies, this is a zero-install, single-file web simulator for the **Silicon Labs C8051F380** microcontroller and the **SeeSys SCLA-5 (CS-SLA-IoT-V1.0)** development board, tailored for students and educators using the **Keil C51** workflow.
 
-🔗 **Live Demo:** https://mr3x-3x.github.io/c8051f380-scla5-simulator/
+🔗 **Live Demo:** https://eyalbarel.github.io/c8051f380-scla5-simulator/
 
 ## Why This Project Exists
 Thousands of practical engineering and high school electronics students learn embedded C programming on the Silicon Labs C8051F380 and SCLA-5 hardware board as part of our national curriculum and certification lab exams. While studying for my degree, I ran into the main bottleneck every student faces: physical lab boards are only accessible during classroom hours, leaving students with no way to test pin-level wiring, Silicon Labs Configuration Wizard 2 settings, or hardware interrupts from home. This tool replicates the complete lab environment directly in any browser with zero installation.
@@ -19,7 +19,7 @@ Thousands of practical engineering and high school electronics students learn em
 * **Built-in Lab Examples & `.c` Export:** One-click loading of curriculum exercises (external interrupts, LED shifting, DIP switch logic, and ADC0) plus clean `main.c` export for lab hardware flashing.
 
 ## Quick Start
-1. Open the [Live Simulator](https://mr3x-3x.github.io/c8051f380-scla5-simulator/) (or download `index.html` and open it locally in any modern browser).
+1. Open the [Live Simulator](https://eyalbarel.github.io/c8051f380-scla5-simulator/) (or download `index.html` and open it locally in any modern browser).
 2. Choose a ready-made lab example or write your C51 code in the editor.
 3. Click **Build (F7)**, verify settings in **Configuration Wizard 2** and **Pin Wiring**, and click **Debug / Run**.
 
